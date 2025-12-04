@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}{{ member.full_name }} - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('members') }}">Members</a></li>
+            <li class="breadcrumb-item active">{{ member.full_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Member Info -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-person-fill text-primary fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ member.full_name }}</h4>
+                    <p class="text-muted mb-3">{{ member.email }}</p>
+                    
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <span class="badge {% if member.membership_type == 'Faculty' %}bg-primary{% elif member.membership_type == 'Student' %}bg-info{% else %}bg-secondary{% endif %}">
+                            {{ member.membership_type }}
+                        </span>
+                        <span class="badge {% if member.status == 'Active' %}status-available{% elif member.status == 'Suspended' %}status-overdue{% else %}bg-secondary{% endif %}">
+                            {{ member.status }}
+                        </span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="text-start">
+                        {% if member.phone %}
+                        <p class="mb-2"><i class="bi bi-telephone me-2 text-muted"></i>{{ member.phone }}</p>
+                        {% endif %}
+                        {% if member.address %}
+                        <p class="mb-2"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ member.address }}</p>
+                        {% endif %}
+                        <p class="mb-2"><i class="bi bi-calendar me-2 text-muted"></i>Member since {{ member.registration_date.strftime('%b %d, %Y') if member.registration_date else 'N/A' }}</p>
+                        <p class="mb-0"><i class="bi bi-calendar-x me-2 text-muted"></i>Expires {{ member.expiration_date.strftime('%b %d, %Y') if member.expiration_date else 'N/A' }}</p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <a href="{{ url_for('edit_member', member_id=member.member_id) }}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-pencil me-1"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Fine Balance Card -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-currency-dollar me-2"></i>Fine Balance</h5>
+                    <h2 class="{% if member.fine_balance > 0 %}text-danger{% else %}text-success{% endif %} mb-3">
+                        ${{ "%.2f"|format(member.fine_balance) }}
+                    </h2>
+                    {% if member.fine_balance >= 10 %}
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        Borrowing restricted until fines are paid
+                    </div>
+                    {% elif member.fine_balance > 0 %}
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Outstanding balance
+                    </p>
+                    {% else %}
+                    <p class="text-success mb-0">
+                        <i class="bi bi-check-circle me-1"></i>
+                        No outstanding fines
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Unpaid Fines -->
+            {% if unpaid_fines %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle me-2"></i>Unpaid Fines</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for fine in unpaid_fines %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold">${{ "%.2f"|format(fine.amount) }}</span>
+                                <br><small class="text-muted">{{ fine.fine_type }} - {{ fine.assessed_date.strftime('%b %d') if fine.assessed_date else '' }}</small>
+                            </div>
+                            <form method="POST" action="{{ url_for('pay_fine', fine_id=fine.fine_id) }}">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check me-1"></i> Pay
+                                </button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Loans -->
+        <div class="col-lg-8">
+            <!-- Active Loans -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-book me-2"></i>Active Loans ({{ active_loans|length }})</h5>
+                    <span class="badge bg-primary">{{ member.active_loans_count }} / 5 limit</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if active_loans %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Book</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in active_loans %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ loan.copy.book.title if loan.copy else 'Unknown' }}</strong>
+                                        <br><small class="text-muted">{{ loan.copy.barcode if loan.copy else '' }}</small>
+                                    </td>
+                                    <td>{{ loan.due_date.strftime('%b %d, %Y') if loan.due_date else 'N/A' }}</td>
+                                    <td>
+                                        {% if loan.is_overdue %}
+                                        <span class="badge status-overdue">
+                                            {{ loan.days_overdue }} days overdue
+                                        </span>
+                                        {% else %}
+                                        <span class="badge status-available">Active</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('return_book', loan_id=loan.loan_id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="bi bi-box-arrow-in-left me-1"></i> Return
+                                            </button>
+                                        </form>
+                                        {% if not loan.is_overdue and loan.renewal_count < 2 %}
+                                        <form method="POST" action="{{ url_for('renew_loan', loan_id=loan.loan_id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-arrow-repeat me-1"></i> Renew
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No active loans</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Loan History -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Loan History</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if loan_history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Book</th>
+                                    <th>Checkout</th>
+                                    <th>Returned</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in loan_history %}
+                                <tr>
+                                    <td>{{ loan.copy.book.title if loan.copy else 'Unknown' }}</td>
+                                    <td>{{ loan.checkout_date.strftime('%b %d, %Y') if loan.checkout_date else 'N/A' }}</td>
+                                    <td>{{ loan.return_date.strftime('%b %d, %Y') if loan.return_date else 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No loan history</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Register Member - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('members') }}">Members</a></li>
+            <li class="breadcrumb-item active">Register New Member</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Register New Member</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_member') }}">
+                        <!-- Personal Information -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-person me-1"></i> Personal Information
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="first_name" required 
+                                       placeholder="Enter first name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="last_name" required 
+                                       placeholder="Enter last name">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" required 
+                                       placeholder="email@example.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone</label>
+                                <input type="tel" class="form-control" name="phone" 
+                                       placeholder="555-1234">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Address</label>
+                            <textarea class="form-control" name="address" rows="2" 
+                                      placeholder="Street address, city, state, zip"></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Membership Information -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-card-checklist me-1"></i> Membership Information
+                        </h6>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Membership Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="membership_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Student">Student (14-day loans, 1-year membership)</option>
+                                <option value="Faculty">Faculty (30-day loans, 2-year membership)</option>
+                                <option value="Public">Public (14-day loans, 1-year membership)</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading fw-bold"><i class="bi bi-info-circle me-1"></i> Membership Benefits</h6>
+                            <ul class="mb-0 small">
+                                <li><strong>Student:</strong> 14-day loan period, up to 5 books, 2 renewals per book</li>
+                                <li><strong>Faculty:</strong> 30-day loan period, up to 5 books, 2 renewals per book</li>
+                                <li><strong>Public:</strong> 14-day loan period, up to 5 books, 2 renewals per book</li>
+                            </ul>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('members') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Register Member
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

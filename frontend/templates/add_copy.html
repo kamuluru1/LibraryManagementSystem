@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Add Copy - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('catalog') }}">Catalog</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('book_detail', book_id=book.book_id) }}">{{ book.title }}</a></li>
+            <li class="breadcrumb-item active">Add Copy</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-journals me-2"></i>Add Physical Copy</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Book Info -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-book me-3 fs-4"></i>
+                            <div>
+                                <strong>{{ book.title }}</strong>
+                                {% if book.authors %}
+                                <br><small class="text-muted">by {{ book.authors|map(attribute='full_name')|join(', ') }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('add_copy', book_id=book.book_id) }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Barcode <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="barcode" required 
+                                   placeholder="Enter unique barcode">
+                            <small class="text-muted">Must be unique across all copies</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Branch <span class="text-danger">*</span></label>
+                            <select class="form-select" name="branch_id" required>
+                                <option value="">Select Branch</option>
+                                {% for branch in branches %}
+                                <option value="{{ branch.branch_id }}">{{ branch.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="Available" selected>Available</option>
+                                    <option value="On Loan">On Loan</option>
+                                    <option value="Reserved">Reserved</option>
+                                    <option value="Repair">Repair</option>
+                                    <option value="Lost">Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Condition</label>
+                                <select class="form-select" name="condition">
+                                    <option value="New">New</option>
+                                    <option value="Good" selected>Good</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('book_detail', book_id=book.book_id) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Add Copy
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

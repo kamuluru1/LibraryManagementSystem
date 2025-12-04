@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Library Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+        color: white;
+        padding: 5rem 2rem;
+        border-radius: 0 0 40px 40px;
+        margin: -1rem -1.5rem 3rem -1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 40%;
+        height: 100%;
+        background: radial-gradient(circle at top right, rgba(255, 107, 107, 0.2) 0%, transparent 60%);
+    }
+    
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 30%;
+        height: 60%;
+        background: radial-gradient(circle at bottom left, rgba(78, 205, 196, 0.15) 0%, transparent 60%);
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .hero-icon {
+        font-size: 5rem;
+        color: var(--accent-coral);
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .feature-card {
+        border: none;
+        border-radius: 20px;
+        padding: 2rem;
+        height: 100%;
+        transition: all 0.4s ease;
+        background: white;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .feature-icon.coral {
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 82, 82, 0.15) 100%);
+        color: var(--accent-coral);
+    }
+    
+    .feature-icon.teal {
+        background: linear-gradient(135deg, rgba(78, 205, 196, 0.15) 0%, rgba(38, 166, 154, 0.15) 100%);
+        color: var(--accent-teal);
+    }
+    
+    .feature-icon.gold {
+        background: linear-gradient(135deg, rgba(255, 217, 61, 0.15) 0%, rgba(255, 193, 7, 0.15) 100%);
+        color: #f59f00;
+    }
+    
+    .feature-icon.primary {
+        background: linear-gradient(135deg, rgba(26, 31, 54, 0.1) 0%, rgba(45, 50, 80, 0.1) 100%);
+        color: var(--primary-dark);
+    }
+    
+    .quick-action-btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-btn:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content text-center">
+        <i class="bi bi-book-half hero-icon"></i>
+        <h1 class="display-4 fw-bold mt-4 mb-3">Library Management System</h1>
+        <p class="lead mb-4 opacity-75">
+            A comprehensive platform for managing library operations including catalog management, 
+            member services, circulation, and reporting.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{{ url_for('catalog') }}" class="btn btn-primary btn-lg quick-action-btn">
+                <i class="bi bi-search me-2"></i> Browse Catalog
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg quick-action-btn">
+                <i class="bi bi-speedometer2 me-2"></i> Staff Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Cards -->
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3 animate-in delay-1">
+            <div class="feature-card">
+                <div class="feature-icon coral">
+                    <i class="bi bi-book-half"></i>
+                </div>
+                <h5 class="fw-bold">Catalog Management</h5>
+                <p class="text-muted mb-3">Add, edit, and manage books, authors, and publishers. Track physical copies across multiple branches.</p>
+                <a href="{{ url_for('add_book') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Add Book
+                </a>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 animate-in delay-2">
+            <div class="feature-card">
+                <div class="feature-icon teal">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h5 class="fw-bold">Member Services</h5>
+                <p class="text-muted mb-3">Register members, manage accounts, track borrowing history, and handle fines and payments.</p>
+                <a href="{{ url_for('add_member') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-person-plus me-1"></i> Register Member
+                </a>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 animate-in delay-3">
+            <div class="feature-card">
+                <div class="feature-icon gold">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+                <h5 class="fw-bold">Circulation</h5>
+                <p class="text-muted mb-3">Checkout books, process returns, manage renewals, and handle reservations efficiently.</p>
+                <a href="{{ url_for('checkout') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i> Checkout
+                </a>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 animate-in delay-4">
+            <div class="feature-card">
+                <div class="feature-icon primary">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <h5 class="fw-bold">Reports & Analytics</h5>
+                <p class="text-muted mb-3">View overdue loans, most borrowed titles, fine statistics, and branch performance metrics.</p>
+                <a href="{{ url_for('reports') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-graph-up me-1"></i> View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-star-fill text-warning me-2"></i> Key Features
+                    </h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                            <span><strong>Multi-Branch Support:</strong> Manage books and staff across multiple library locations</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                            <span><strong>Smart Reservations:</strong> FIFO queue with automatic copy assignment when available</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                            <span><strong>Automated Fines:</strong> $0.50/day overdue fines with $10 cap, easy payment tracking</span>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                            <span><strong>Flexible Loans:</strong> 14-day loans for students, 30-day for faculty, up to 2 renewals</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-database-fill text-info me-2"></i> Database Highlights
+                    </h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-diagram-3-fill text-primary me-2 mt-1"></i>
+                            <span><strong>10 Entities:</strong> Books, Authors, Publishers, Copies, Members, Loans, and more</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-link-45deg text-primary me-2 mt-1"></i>
+                            <span><strong>Complex Relationships:</strong> Many-to-many authors, cascade deletes, foreign keys</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-start">
+                            <i class="bi bi-lightning-fill text-warning me-2 mt-1"></i>
+                            <span><strong>Optimized:</strong> Proper indexes on frequently queried columns</span>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <i class="bi bi-eye-fill text-info me-2 mt-1"></i>
+                            <span><strong>Database Views:</strong> Pre-built views for common queries</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

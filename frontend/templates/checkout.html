@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <h1><i class="bi bi-box-arrow-right me-2"></i>Book Checkout</h1>
+        <p class="mb-0 opacity-75">Issue books to library members</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Checkout Form</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('checkout') }}">
+                        <!-- Member Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Select Member <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-lg" name="member_id" required id="memberSelect">
+                                <option value="">Choose a member...</option>
+                                {% for member in members %}
+                                <option value="{{ member.member_id }}" 
+                                        data-can-borrow="{{ 'true' if member.can_borrow else 'false' }}"
+                                        data-loans="{{ member.active_loans_count }}"
+                                        data-fines="{{ member.fine_balance }}">
+                                    {{ member.full_name }} ({{ member.membership_type }})
+                                    {% if not member.can_borrow %} - Cannot Borrow{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div id="memberInfo" class="mt-2" style="display: none;">
+                                <small class="text-muted">
+                                    Active loans: <span id="loanCount">0</span>/5 | 
+                                    Fine balance: $<span id="fineBalance">0.00</span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Copy Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Select Available Copy <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-lg" name="copy_id" required>
+                                <option value="">Choose a book copy...</option>
+                                {% for copy in copies %}
+                                <option value="{{ copy.copy_id }}">
+                                    {{ copy.book.title }} - {{ copy.barcode }} ({{ copy.branch.name }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Only available copies are shown</small>
+                        </div>
+
+                        <!-- Staff Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Processing Staff</label>
+                            <select class="form-select" name="staff_id">
+                                <option value="">Select staff member (optional)</option>
+                                {% for staff_member in staff %}
+                                <option value="{{ staff_member.staff_id }}">
+                                    {{ staff_member.full_name }} ({{ staff_member.role }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-1"></i> Complete Checkout
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Loan Policies</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3">
+                            <strong class="d-block">Loan Duration</strong>
+                            <small class="text-muted">
+                                Students/Public: 14 days<br>
+                                Faculty: 30 days
+                            </small>
+                        </li>
+                        <li class="mb-3">
+                            <strong class="d-block">Maximum Books</strong>
+                            <small class="text-muted">5 books per member</small>
+                        </li>
+                        <li class="mb-3">
+                            <strong class="d-block">Renewals</strong>
+                            <small class="text-muted">Up to 2 renewals per book</small>
+                        </li>
+                        <li class="mb-0">
+                            <strong class="d-block">Overdue Fines</strong>
+                            <small class="text-muted">$0.50/day (max $10/book)</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Restrictions</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-2">
+                            <i class="bi bi-x-circle text-danger me-1"></i>
+                            Members with fines $10+ cannot borrow
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-x-circle text-danger me-1"></i>
+                            Suspended/expired members cannot borrow
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-x-circle text-danger me-1"></i>
+                            Cannot exceed 5 active loans
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.getElementById('memberSelect').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    const infoDiv = document.getElementById('memberInfo');
+    
+    if (this.value) {
+        document.getElementById('loanCount').textContent = selected.dataset.loans;
+        document.getElementById('fineBalance').textContent = parseFloat(selected.dataset.fines).toFixed(2);
+        infoDiv.style.display = 'block';
+    } else {
+        infoDiv.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}
+

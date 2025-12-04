@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Members - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold mb-1"><i class="bi bi-people me-2"></i>Members</h1>
+            <p class="text-muted mb-0">Manage library members and their accounts</p>
+        </div>
+        <a href="{{ url_for('add_member') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i> Register New Member
+        </a>
+    </div>
+
+    <!-- Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('members') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-9">
+                        <label class="form-label fw-semibold">Search Members</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" name="search" 
+                                   placeholder="Search by name or email..." 
+                                   value="{{ request.args.get('search', '') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <p class="text-muted mb-3">
+        <i class="bi bi-people me-1"></i> Showing <strong>{{ members|length }}</strong> members
+    </p>
+
+    <!-- Members Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            {% if members %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Fine Balance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in members %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('member_detail', member_id=member.member_id) }}" class="text-decoration-none fw-semibold">
+                                    {{ member.full_name }}
+                                </a>
+                            </td>
+                            <td class="text-muted">{{ member.email }}</td>
+                            <td>
+                                <span class="badge {% if member.membership_type == 'Faculty' %}bg-primary{% elif member.membership_type == 'Student' %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {{ member.membership_type }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if member.status == 'Active' %}status-available{% elif member.status == 'Suspended' %}status-overdue{% else %}bg-secondary{% endif %}">
+                                    {{ member.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if member.fine_balance > 0 %}
+                                <span class="text-danger fw-semibold">${{ "%.2f"|format(member.fine_balance) }}</span>
+                                {% else %}
+                                <span class="text-muted">$0.00</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('member_detail', member_id=member.member_id) }}" class="btn btn-outline-primary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('edit_member', member_id=member.member_id) }}" class="btn btn-outline-secondary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">No members found</h4>
+                <p class="text-muted mb-3">Try adjusting your search or register a new member.</p>
+                <a href="{{ url_for('add_member') }}" class="btn btn-primary">
+                    <i class="bi bi-person-plus me-1"></i> Register First Member
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <h1><i class="bi bi-bar-chart-line me-2"></i>Reports & Analytics</h1>
+        <p class="mb-0 opacity-75">Library statistics and operational reports</p>
+    </div>
+
+    <div class="row">
+        <!-- Overdue Loans -->
+        <div class="col-lg-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                        Overdue Loans
+                    </h5>
+                    <span class="badge bg-danger">{{ overdue_loans|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if overdue_loans %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Book</th>
+                                    <th>Member</th>
+                                    <th>Due Date</th>
+                                    <th>Days Overdue</th>
+                                    <th>Est. Fine</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in overdue_loans %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ loan.copy.book.title if loan.copy else 'Unknown' }}</strong>
+                                        <br><small class="text-muted">{{ loan.copy.barcode if loan.copy else '' }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('member_detail', member_id=loan.member_id) }}">
+                                            {{ loan.member.full_name if loan.member else 'Unknown' }}
+                                        </a>
+                                    </td>
+                                    <td>{{ loan.due_date.strftime('%b %d, %Y') if loan.due_date else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge status-overdue">{{ loan.days_overdue }} days</span>
+                                    </td>
+                                    <td class="text-danger fw-semibold">
+                                        ${{ "%.2f"|format([loan.days_overdue * 0.5, 10]|min) }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-check-circle display-1 text-success mb-3"></i>
+                        <h5 class="text-muted">No overdue loans!</h5>
+                        <p class="text-muted mb-0">All books are returned on time.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Fine Statistics -->
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-currency-dollar me-2"></i>Fine Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Total Fines Assessed</span>
+                            <strong>{{ fine_stats.total_fines if fine_stats else 0 }}</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-info" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Total Amount</span>
+                            <strong>${{ "%.2f"|format(fine_stats.total_amount or 0) }}</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Unpaid Amount</span>
+                            <strong class="text-danger">${{ "%.2f"|format(fine_stats.unpaid_amount or 0) }}</strong>
+                        </div>
+                        {% if fine_stats and fine_stats.total_amount and fine_stats.total_amount > 0 %}
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-danger" style="width: {{ ((fine_stats.unpaid_amount or 0) / fine_stats.total_amount * 100)|round }}%"></div>
+                        </div>
+                        {% else %}
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Fines: $0.50/day, max $10/book
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Most Borrowed Books -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Most Borrowed Books</h5>
+                </div>
+                <div class="card-body">
+                    {% if most_borrowed %}
+                    <div class="row">
+                        {% for book in most_borrowed %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <span class="fw-bold text-primary">{{ loop.index }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 min-width-0">
+                                    <h6 class="mb-1 text-truncate fw-semibold">{{ book.title }}</h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-arrow-repeat me-1"></i>{{ book.loan_count }} loans
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox display-4 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No loan data available yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL Query Info -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-code-square me-2"></i>SQL Query Demonstrations</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="small mb-2"><strong>Most Borrowed Books (JOIN + AGGREGATE):</strong></p>
+                            <pre class="bg-dark text-light p-2 rounded small mb-3"><code>SELECT b.title, COUNT(l.loan_id) as loan_count
+FROM book b
+JOIN copy c ON b.book_id = c.book_id
+JOIN loan l ON c.copy_id = l.copy_id
+GROUP BY b.book_id, b.title
+ORDER BY COUNT(l.loan_id) DESC
+LIMIT 10;</code></pre>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="small mb-2"><strong>Fine Statistics (AGGREGATE):</strong></p>
+                            <pre class="bg-dark text-light p-2 rounded small mb-0"><code>SELECT 
+  COUNT(fine_id) as total_fines,
+  SUM(amount) as total_amount,
+  SUM(CASE WHEN status='Unpaid' 
+      THEN amount ELSE 0 END) as unpaid
+FROM fine;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

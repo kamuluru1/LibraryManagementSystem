@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Add Book - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('catalog') }}">Catalog</a></li>
+            <li class="breadcrumb-item active">Add Book</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-book-half me-2"></i>Add New Book</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_book') }}">
+                        <!-- Basic Information -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-info-circle me-1"></i> Basic Information
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="title" required 
+                                       placeholder="Enter book title">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">ISBN</label>
+                                <input type="text" class="form-control" name="isbn" 
+                                       placeholder="13-digit ISBN" maxlength="13">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Edition</label>
+                                <input type="text" class="form-control" name="edition" 
+                                       placeholder="e.g., 1st, 2nd">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Publication Year</label>
+                                <input type="number" class="form-control" name="publication_year" 
+                                       placeholder="YYYY" min="1000" max="2100">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Subject</label>
+                                <input type="text" class="form-control" name="subject" 
+                                       placeholder="e.g., Fiction, Science">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" name="description" rows="3" 
+                                      placeholder="Brief description of the book"></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Author & Publisher -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-people me-1"></i> Author & Publisher
+                        </h6>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Publisher</label>
+                                <select class="form-select" name="publisher_id">
+                                    <option value="">Select Publisher</option>
+                                    {% for publisher in publishers %}
+                                    <option value="{{ publisher.publisher_id }}">{{ publisher.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Author(s)</label>
+                                <select class="form-select" name="author_ids" multiple size="4">
+                                    {% for author in authors %}
+                                    <option value="{{ author.author_id }}">{{ author.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('catalog') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Add Book
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

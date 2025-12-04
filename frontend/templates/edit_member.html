@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Member - Library Management System{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('members') }}">Members</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('member_detail', member_id=member.member_id) }}">{{ member.full_name }}</a></li>
+            <li class="breadcrumb-item active">Edit</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Member</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('edit_member', member_id=member.member_id) }}">
+                        <!-- Personal Information -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-person me-1"></i> Personal Information
+                        </h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="first_name" required 
+                                       value="{{ member.first_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="last_name" required 
+                                       value="{{ member.last_name }}">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" name="email" required 
+                                       value="{{ member.email }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone</label>
+                                <input type="tel" class="form-control" name="phone" 
+                                       value="{{ member.phone or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Address</label>
+                            <textarea class="form-control" name="address" rows="2">{{ member.address or '' }}</textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Membership Status -->
+                        <h6 class="fw-bold mb-3 text-muted">
+                            <i class="bi bi-card-checklist me-1"></i> Membership Status
+                        </h6>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Membership Type</label>
+                                <input type="text" class="form-control" value="{{ member.membership_type }}" disabled>
+                                <small class="text-muted">Cannot be changed after registration</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="Active" {% if member.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Suspended" {% if member.status == 'Suspended' %}selected{% endif %}>Suspended</option>
+                                    <option value="Expired" {% if member.status == 'Expired' %}selected{% endif %}>Expired</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Registration Date</label>
+                                <input type="text" class="form-control" 
+                                       value="{{ member.registration_date.strftime('%b %d, %Y') if member.registration_date else 'N/A' }}" disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Expiration Date</label>
+                                <input type="text" class="form-control" 
+                                       value="{{ member.expiration_date.strftime('%b %d, %Y') if member.expiration_date else 'N/A' }}" disabled>
+                            </div>
+                        </div>
+
+                        <div class="alert {% if member.fine_balance > 0 %}alert-warning{% else %}alert-success{% endif %}">
+                            <strong>Current Fine Balance:</strong> ${{ "%.2f"|format(member.fine_balance) }}
+                            {% if member.fine_balance >= 10 %}
+                            <br><small class="text-danger">Borrowing privileges are restricted until fines are paid.</small>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ url_for('member_detail', member_id=member.member_id) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
